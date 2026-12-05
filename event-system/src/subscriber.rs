@@ -97,6 +97,13 @@ impl<Mode> Subscriber<Mode> {
         self.backend.slot_index()
     }
 
+    /// Whether this subscriber has received every message published on the
+    /// [`LaneMetadata::lane`] `lane` so far, or `None` if the stream has no such
+    /// lane. A concurrent publication may or may not be counted.
+    pub fn is_lane_drained(&self, lane: usize) -> Option<bool> {
+        self.backend.is_lane_drained(lane)
+    }
+
     /// Returns the [`LaneMetadata`] of every lane of the stream, including lanes
     /// that no publisher holds.
     pub fn lanes_metadata(&self) -> LanesMetadata {

@@ -109,3 +109,18 @@ fn payload_is_the_encoded_event() {
 
     assert_eq!(message.payload(), wincode::serialize(&TEST_EVENT).unwrap());
 }
+
+#[test]
+fn is_lane_drained_until_a_published_message_is_received() {
+    let test_context = TestContextBuilder::new()
+        .with_policy_enabling_all_streams()
+        .build();
+    let (mut publisher, mut subscriber) = test_context.create_stream_with_subscriber::<TestEvent>();
+    assert_eq!(subscriber.is_lane_drained(0), Some(true));
+    assert_eq!(subscriber.is_lane_drained(1), None);
+
+    publisher.publish(&TEST_EVENT).unwrap();
+    assert_eq!(subscriber.is_lane_drained(0), Some(false));
+    drop(subscriber.try_recv().unwrap());
+    assert_eq!(subscriber.is_lane_drained(0), Some(true));
+}
