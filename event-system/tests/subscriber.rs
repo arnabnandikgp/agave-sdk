@@ -96,3 +96,16 @@ fn recovered_subscriber_resumes_where_the_dead_subscriber_stopped() {
     publisher.publish(&TEST_EVENT).unwrap();
     assert_received([&mut recovered]);
 }
+
+#[test]
+fn payload_is_the_encoded_event() {
+    let test_context = TestContextBuilder::new()
+        .with_policy_enabling_all_streams()
+        .build();
+    let (mut publisher, mut subscriber) = test_context.create_stream_with_subscriber();
+    publisher.publish(&TEST_EVENT).unwrap();
+
+    let message = subscriber.try_recv().unwrap();
+
+    assert_eq!(message.payload(), wincode::serialize(&TEST_EVENT).unwrap());
+}
